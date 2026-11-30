@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ApplicationLayer/ApplicationLayer.csproj" />
+  <Project Path="EnterpriseLayer/EnterpriseLayer.csproj" />
+  <Project Path="InterfaceAdapters-Data/InterfaceAdapters-Data.csproj" />
+</Solution>
