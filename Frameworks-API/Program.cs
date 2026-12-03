@@ -1,4 +1,9 @@
+using ApplicationLayer;
+using ApplicationLayer.Interfaces;
 using EnterpriseLayer;
+using InterfaceAdapters_Data;
+using InterfaceAdapters_Repository;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +15,13 @@ builder.Services.AddOpenApi(options =>
     options.AddScalarTransformers(); // Habilita las extensiones de Scalar
 });
 
+builder.Services.AddDbContext<AppDbContext>(options => {
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+});
+
+builder.Services.AddScoped<IRepository, Repository>();
+builder.Services.AddScoped<GetBeerUseCase>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -19,14 +31,9 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.MapGet("/beer", () =>
+app.MapGet("/beers", async (GetBeerUseCase getBeerUseCase) =>
 {
-    return new List<Beer>
-    {
-        new() { Id = 1, Name = "Cerveza 1", Style = "Lager", Alcohol = 5.0m },
-        new() { Id = 2, Name = "Cerveza 2", Style = "Ale", Alcohol = 6.5m },
-        new() { Id = 3, Name = "Cerveza 3", Style = "Stout", Alcohol = 7.0m }
-    };
+    return await getBeerUseCase.GetAllAsync();
 })
 .WithName("GetBeers");
 
