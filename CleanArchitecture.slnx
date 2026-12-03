@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="ApplicationLayer/ApplicationLayer.csproj" />
   <Project Path="EnterpriseLayer/EnterpriseLayer.csproj" />
+  <Project Path="Frameworks-API/Frameworks-API.csproj" Id="beb54a84-b986-4b9d-9dc7-40d6e52a6072" />
   <Project Path="InterfaceAdapters-Data/InterfaceAdapters-Data.csproj" />
+  <Project Path="InterfaceAdapters-Repository/InterfaceAdapters-Repository.csproj" Id="9f955e70-cf47-4c6e-8ba2-a52521dcb349" />
 </Solution>
