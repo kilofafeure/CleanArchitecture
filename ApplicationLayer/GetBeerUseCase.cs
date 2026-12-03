@@ -3,21 +3,21 @@ using EnterpriseLayer;
 
 namespace ApplicationLayer
 {
-    public class GetBeerUseCase(IRepository beerRepository) : IRepository
+    public class GetBeerUseCase<T>(IRepository<T> beerRepository)
     {
-        private readonly IRepository _beerRepository = beerRepository;
+        private readonly IRepository<T> _beerRepository = beerRepository;
 
-        public async Task AddAsync(Beer beer)
+        public async Task AddAsync(T entity)
         {
-            await _beerRepository.AddAsync(beer);
+            await _beerRepository.AddAsync(entity);
         }
 
-        public async Task<IEnumerable<Beer>> GetAllAsync()
+        public async Task<IEnumerable<T>> GetAllAsync()
         {
             return await _beerRepository.GetAllAsync();
         }
 
-        public async Task<Beer> GetByIdAsync(int id)
+        public async Task<T> GetByIdAsync(int id)
         {
             return await _beerRepository.GetByIdAsync(id);
         }

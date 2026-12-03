@@ -1,7 +1,7 @@
 using ApplicationLayer;
 using ApplicationLayer.Interfaces;
-using EnterpriseLayer;
 using InterfaceAdapters_Data;
+using InterfaceAdapters_Models;
 using InterfaceAdapters_Repository;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -19,8 +19,8 @@ builder.Services.AddDbContext<AppDbContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
-builder.Services.AddScoped<IRepository, Repository>();
-builder.Services.AddScoped<GetBeerUseCase>();
+builder.Services.AddScoped<IRepository<BeerModel>, Repository>();
+builder.Services.AddScoped<GetBeerUseCase<BeerModel>>();
 
 var app = builder.Build();
 
@@ -31,13 +31,13 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.MapGet("/beers", async (GetBeerUseCase getBeerUseCase) =>
+app.MapGet("/beers", async (GetBeerUseCase<BeerModel> getBeerUseCase) =>
 {
     return await getBeerUseCase.GetAllAsync();
 })
 .WithName("GetBeers");
 
-app.MapGet("/beers/{id:int}", async (int id, GetBeerUseCase getBeerUseCase) =>
+app.MapGet("/beers/{id:int}", async (int id, GetBeerUseCase<BeerModel> getBeerUseCase) =>
 {
     try
     {
@@ -50,7 +50,7 @@ app.MapGet("/beers/{id:int}", async (int id, GetBeerUseCase getBeerUseCase) =>
 })
 .WithName("GetBeerById");
 
-app.MapPost("/beers", async (Beer beer, GetBeerUseCase getBeerUseCase) =>
+app.MapPost("/beers", async (BeerModel beer, GetBeerUseCase<BeerModel> getBeerUseCase) =>
 {
     await getBeerUseCase.AddAsync(beer);
     return Results.CreatedAtRoute("GetBeerById", new { id = beer.Id }, beer);
