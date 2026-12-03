@@ -37,6 +37,26 @@ app.MapGet("/beers", async (GetBeerUseCase getBeerUseCase) =>
 })
 .WithName("GetBeers");
 
+app.MapGet("/beers/{id:int}", async (int id, GetBeerUseCase getBeerUseCase) =>
+{
+    try
+    {
+        return Results.Ok(await getBeerUseCase.GetByIdAsync(id));
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound();
+    }
+})
+.WithName("GetBeerById");
+
+app.MapPost("/beers", async (Beer beer, GetBeerUseCase getBeerUseCase) =>
+{
+    await getBeerUseCase.AddAsync(beer);
+    return Results.CreatedAtRoute("GetBeerById", new { id = beer.Id }, beer);
+})
+.WithName("AddBeer");
+
 app.UseHttpsRedirection();
 
 app.Run();
