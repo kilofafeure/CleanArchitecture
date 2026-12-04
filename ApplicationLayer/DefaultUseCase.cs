@@ -2,23 +2,30 @@
 
 namespace ApplicationLayer
 {
-    public class DefaultUseCase<T>(IRepository<T> repository) where T : class
+    public class DefaultUseCase<TEntity, TOutput>(IRepository<TEntity> repository, IPresenter<TEntity, TOutput> presenter) where TEntity : class
     {
-        private readonly IRepository<T> _repository = repository;
+        private readonly IRepository<TEntity> _repository = repository;
+        private readonly IPresenter<TEntity, TOutput> _presenter = presenter;
 
-        public async Task AddAsync(T entity)
+        public async Task AddAsync(TEntity entity)
         {
             await _repository.AddAsync(entity);
         }
 
-        public async Task<IEnumerable<T>> GetAllAsync()
-        {
-            return await _repository.GetAllAsync();
-        }
-
-        public async Task<T?> GetByIdAsync(int id)
+        public async Task<TEntity?> GetByIdAsync(int id)
         {
             return await _repository.GetByIdAsync(id);
+        }
+
+        public async Task<IEnumerable<TOutput>> GetAllAsync()
+        {
+            var entities = await _repository.GetAllAsync();
+            return _presenter.Present(entities);
+        }
+
+        public async Task<IEnumerable<TEntity>> GetAllEntitiesAsync()
+        {
+            return await _repository.GetAllAsync();
         }
     }
 }

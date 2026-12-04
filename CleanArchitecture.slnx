@@ -4,5 +4,6 @@
   <Project Path="Frameworks-API/Frameworks-API.csproj" Id="beb54a84-b986-4b9d-9dc7-40d6e52a6072" />
   <Project Path="InterfaceAdapters-Data/InterfaceAdapters-Data.csproj" />
   <Project Path="InterfaceAdapters-Models/InterfaceAdapters-Models.csproj" Id="ee0b20f3-1ca2-42b0-ab8a-5b95e4fdce9b" />
+  <Project Path="InterfaceAdapters-Presenters/InterfaceAdapters-Presenters.csproj" Id="f54e6302-a596-4b68-8da8-36969302eb11" />
   <Project Path="InterfaceAdapters-Repository/InterfaceAdapters-Repository.csproj" Id="9f955e70-cf47-4c6e-8ba2-a52521dcb349" />
 </Solution>

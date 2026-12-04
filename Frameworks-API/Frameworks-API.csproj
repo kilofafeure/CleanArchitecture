@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -18,6 +18,7 @@
     <ProjectReference Include="..\EnterpriseLayer\EnterpriseLayer.csproj" />
     <ProjectReference Include="..\InterfaceAdapters-Data\InterfaceAdapters-Data.csproj" />
     <ProjectReference Include="..\InterfaceAdapters-Models\InterfaceAdapters-Models.csproj" />
+    <ProjectReference Include="..\InterfaceAdapters-Presenters\InterfaceAdapters-Presenters.csproj" />
     <ProjectReference Include="..\InterfaceAdapters-Repository\InterfaceAdapters-Repository.csproj" />
   </ItemGroup>
 

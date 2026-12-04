@@ -3,6 +3,7 @@ using ApplicationLayer.Interfaces;
 using EnterpriseLayer;
 using InterfaceAdapters_Data;
 using InterfaceAdapters_Models;
+using InterfaceAdapters_Presenters;
 using InterfaceAdapters_Repository;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -21,7 +22,8 @@ builder.Services.AddDbContext<AppDbContext>(options => {
 });
 
 builder.Services.AddScoped<IRepository<Beer>, Repository>();
-builder.Services.AddScoped<DefaultUseCase<Beer>>();
+builder.Services.AddScoped<IPresenter<Beer, BeerViewModel>, BeerPresenter>();
+builder.Services.AddScoped<DefaultUseCase<Beer,BeerViewModel>>();
 
 var app = builder.Build();
 
@@ -35,14 +37,20 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.MapGet("/beers", async (DefaultUseCase<Beer> useCase) =>
+app.MapGet("/beers", async (DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
     var beers = await useCase.GetAllAsync();
-    return Results.Ok(beers.Select(ToResponse));
+    return Results.Ok(beers);
 })
 .WithName("GetBeers");
 
-app.MapGet("/beers/{id:int}", async (int id, DefaultUseCase<Beer> useCase) =>
+app.MapGet("/beers/raw", async (DefaultUseCase<Beer, BeerViewModel> useCase) =>
+{
+    return Results.Ok(await useCase.GetAllEntitiesAsync());
+})
+.WithName("GetBeersWithoutPresenter");
+
+app.MapGet("/beers/{id:int}", async (int id, DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
     var beer = await useCase.GetByIdAsync(id);
     return beer is null
@@ -51,11 +59,19 @@ app.MapGet("/beers/{id:int}", async (int id, DefaultUseCase<Beer> useCase) =>
 })
 .WithName("GetBeerById");
 
-app.MapPost("/beers", async (CreateBeerRequest request, DefaultUseCase<Beer> useCase) =>
+app.MapPost("/beers", async Task<IResult> (CreateBeerRequest request, DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
+    if (string.IsNullOrWhiteSpace(request.Name))
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            [nameof(request.Name)] = ["El nombre de la cerveza es obligatorio."]
+        });
+    }
+
     var beer = new Beer
     {
-        Name = request.Name,
+        Name = request.Name.Trim(),
         Style = request.Style,
         Alcohol = request.Alcohol
     };
