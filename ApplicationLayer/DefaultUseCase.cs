@@ -17,6 +17,12 @@ namespace ApplicationLayer
             return await _repository.GetByIdAsync(id);
         }
 
+        public async Task<TOutput?> GetByIdWithPresenterAsync(int id)
+        {
+            var beer = await _repository.GetByIdAsync(id);
+            return beer is null ? default : _presenter.Present(beer);
+        }
+
         public async Task<IEnumerable<TOutput>> GetAllAsync()
         {
             var entities = await _repository.GetAllAsync();

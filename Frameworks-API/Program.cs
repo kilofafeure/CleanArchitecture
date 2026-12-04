@@ -50,14 +50,27 @@ app.MapGet("/beers/raw", async (DefaultUseCase<Beer, BeerViewModel> useCase) =>
 })
 .WithName("GetBeersWithoutPresenter");
 
-app.MapGet("/beers/{id:int}", async (int id, DefaultUseCase<Beer, BeerViewModel> useCase) =>
+app.MapGet("/beers/{id:int}", async Task<IResult> (
+    int id,
+    DefaultUseCase<Beer, BeerViewModel> useCase) =>
+{
+    var beerViewModel = await useCase.GetByIdWithPresenterAsync(id);
+
+    if (beerViewModel is null)
+        return Results.NotFound();
+
+    return Results.Ok(beerViewModel);
+})
+.WithName("GetBeerById");
+
+app.MapGet("/beers/raw/{id:int}", async (int id, DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
     var beer = await useCase.GetByIdAsync(id);
     return beer is null
         ? Results.NotFound()
         : Results.Ok(ToResponse(beer));
 })
-.WithName("GetBeerById");
+.WithName("GetBeerWithoutPresenterById");
 
 app.MapPost("/beers", async Task<IResult> (CreateBeerRequest request, DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {

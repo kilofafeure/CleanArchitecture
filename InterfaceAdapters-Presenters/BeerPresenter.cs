@@ -5,14 +5,14 @@ namespace InterfaceAdapters_Presenters
 {
     public class BeerPresenter : IPresenter<Beer, BeerViewModel>
     {
-        public IEnumerable<BeerViewModel> Present(IEnumerable<Beer> beers)
+        public BeerViewModel Present(Beer beer) => new()
         {
-            return beers.Select(b => new BeerViewModel
-            {
-                Id = b.Id,
-                Name = b.Name,
-                Alcohol = b.Alcohol.ToString() + "%"
-            });
-        }
+            Id = beer.Id,
+            Name = beer.Name,
+            Alcohol = $"{beer.Alcohol}%"
+        };
+
+        public IEnumerable<BeerViewModel> Present(IEnumerable<Beer> beers) =>
+            beers.Select(Present);
     }
 }
