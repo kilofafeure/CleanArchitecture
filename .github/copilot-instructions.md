@@ -1,42 +1,53 @@
 # Copilot instructions
 
-## Build, run, and test
+## Build, run, test, and format
 
 Run commands from the repository root:
 
 ```powershell
+dotnet restore CleanArchitecture.slnx
 dotnet build CleanArchitecture.slnx
 dotnet run --project Frameworks-API\Frameworks-API.csproj --launch-profile http
+dotnet run --project Frameworks-API\Frameworks-API.csproj --launch-profile https
 dotnet test CleanArchitecture.slnx
+dotnet format CleanArchitecture.slnx --verify-no-changes
 ```
 
-There are currently no test projects in the solution, so `dotnet test` does not execute repository tests. If a test project is added, run one test with:
+The launch profiles use `http://localhost:5044` and `https://localhost:7111`; Scalar is available at `/scalar/v1` in Development. There are currently no test projects, so `dotnet test` has no repository tests to execute. For a single test after adding a test project:
 
 ```powershell
 dotnet test <path-to-test-project.csproj> --filter "FullyQualifiedName~Namespace.Class.Method"
 ```
 
-There is no repository-configured linter. The .NET SDK formatter can check formatting with `dotnet format CleanArchitecture.slnx --verify-no-changes`.
+No separate linter is configured; `dotnet format ... --verify-no-changes` is the available formatting check.
 
 ## Architecture and data flow
 
-The solution is a small Clean Architecture-style .NET 10 application:
+This is a learning project implementing Clean Architecture ideas in a .NET 10 beer API. Its duplicate routes and implementations are deliberate experiments: preserve their differences unless a task explicitly asks to consolidate them.
 
-- `EnterpriseLayer` owns domain entities and their behavior. `Beer` is the domain entity; keep domain rules such as `IsStrongBeer()` here.
-- `ApplicationLayer` defines the generic `IRepository<T>` port and `DefaultUseCase<T>`, which delegates CRUD operations through that port. It references the domain layer.
-- `InterfaceAdapters-Data` configures EF Core's `AppDbContext` and maps `Beer` to the `Beer` table using SQL Server.
-- `InterfaceAdapters-Repository` implements `IRepository<Beer>` using `AppDbContext`.
-- `InterfaceAdapters-Models` holds request/response DTOs (`CreateBeerRequest` and `BeerResponse`) that can be shared by different input adapters. It is not the EF persistence model and should not replace `Beer` in the application/repository contract.
-- `Frameworks-API` is the composition root: it configures SQL Server, registers the repository and use case, maps HTTP endpoints, and translates between DTOs and the domain entity. OpenAPI and Scalar routes are enabled in Development.
+- `EnterpriseLayer` owns domain entities and behavior. `Beer` is persisted and includes the `IsStrongBeer()` domain operation.
+- `ApplicationLayer` contains `IRepository<T>`, `IPresenter<TEntity,TOutput>`, `IMapper<TDTO,TOutput>`, and the use cases. Keep these ports free of references to adapter projects. `DefaultUseCase<TEntity,TOutput>` gets entities through the repository and applies a presenter; `AddBeerUseCase<TDTO>` maps an input DTO to `Beer`, validates beer data, saves it, then maps the saved entity back so the generated ID is returned.
+- `InterfaceAdapters-Data` owns EF Core `AppDbContext`; it maps the domain `Beer` entity to SQL Server's `Beer` table.
+- `InterfaceAdapters-Repository` implements `IRepository<Beer>` with EF Core. `GetByIdAsync` returns null for a missing ID.
+- `InterfaceAdapters-Mappers` implements the application mapper port. `BeerMapper` creates a `Beer` from `BeerRequestDTO` without copying a client-provided ID and maps the saved entity back to a DTO.
+- `InterfaceAdapters-Presenters` implements the presenter port, transforming `Beer` into `BeerViewModel` for both single-entity and collection results.
+- `InterfaceAdapters-Models` contains `CreateBeerRequest` and `BeerResponse`, DTOs intended to be reusable by input adapters; they are not EF entities.
+- `Frameworks-API` is the composition root. It wires SQL Server, repositories, mapper, presenter and use cases, and maps the HTTP routes. OpenAPI and Scalar are enabled in Development.
 
-The current request flow is HTTP DTO -> API mapping -> `Beer` -> use case -> repository -> EF Core; responses are mapped back to DTOs at the API boundary. Preserve dependency direction: application contracts must not depend on InterfaceAdapters projects. Register concrete infrastructure in the API composition root.
+The intended dependency direction is inward: the domain has no project dependencies; application references the domain; adapters implement application ports; the API references and composes the implementations. Keep EF Core and SQL Server details outside the domain/application projects.
 
-The repository currently uses integer IDs and returns `null` from `GetByIdAsync` when an entity is absent; the API translates that to HTTP 404. Keep this behavior aligned if the repository or endpoint changes.
+Current alternative endpoint flows include:
 
-## Repository conventions
+- `GET /beers` uses `BeerPresenter`; `GET /beers/raw` bypasses it and returns entities.
+- `GET /beers/{id}` uses the presenter; `GET /beers/raw/{id}` uses the non-presented use-case method and maps to `BeerResponse`.
+- `POST /beers` maps `CreateBeerRequest` directly in the API; `POST /beers/mapper/` uses `BeerRequestDTO`, `BeerMapper`, and `AddBeerUseCase`.
 
-- Projects target `net10.0` and enable nullable reference types and implicit usings.
-- Keep each project's namespace aligned with its `RootNamespace` (for example, `InterfaceAdapters_Repository`).
-- Keep transport DTOs in `InterfaceAdapters-Models`; perform DTO/entity mapping in the input adapter, currently `Frameworks-API`.
-- Keep EF Core configuration and database-specific code in `InterfaceAdapters-Data` and `InterfaceAdapters-Repository`, not in `ApplicationLayer` or `EnterpriseLayer`.
-- The API reads the SQL Server connection string named `DefaultConnection` from configuration. Do not put credentials in source-controlled settings.
+These routes are intentionally similar so learners can compare mapping and presentation styles. Their response shapes and validation paths are not necessarily identical; do not silently make them equivalent as an incidental cleanup.
+
+## Codebase-specific conventions
+
+- All projects target `net10.0`, enable nullable reference types and implicit usings, and generally use namespaces matching their project `RootNamespace`.
+- Keep transport DTOs in `InterfaceAdapters-Models`, mapper-specific `BeerRequestDTO` in `InterfaceAdapters-Mappers/Dto`, and presenter output `BeerViewModel` in `InterfaceAdapters-Presenters`.
+- Map DTOs at the input/output adapter boundary; repository and EF Core operate on `EnterpriseLayer.Beer`.
+- IDs are integer keys generated by SQL Server. For inserts through the mapper flow, do not set `Beer.Id` from the request; return the DTO mapped from the entity after `SaveChangesAsync` so it contains the generated ID.
+- The API reads SQL Server connection string `DefaultConnection` from configuration. Keep machine-specific connection details and credentials out of committed configuration.
