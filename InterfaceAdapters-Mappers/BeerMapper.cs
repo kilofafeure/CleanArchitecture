@@ -10,7 +10,6 @@ namespace InterfaceAdapters_Mappers
         {
             return new Beer
             {
-                Id = dto.Id,
                 Name = dto.Name,
                 Style = dto.Style,
                 Alcohol = dto.Alcohol

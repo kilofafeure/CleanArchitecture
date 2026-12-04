@@ -23,7 +23,7 @@ namespace ApplicationLayer
             }
 
             await _repository.AddAsync(beer);
-            return dto;
+            return _mapper.ToDTO(beer);
         }
     }
 }

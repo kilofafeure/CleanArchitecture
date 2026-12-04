@@ -104,11 +104,11 @@ app.MapPost("/beers", async Task<IResult> (CreateBeerRequest request, DefaultUse
 
 app.MapPost("/beers/mapper/", async (BeerRequestDTO request, AddBeerUseCase<BeerRequestDTO> useCase) =>
 {
-    await useCase.ExecuteAsync(request);
+    var createdBeer = await useCase.ExecuteAsync(request);
     return Results.CreatedAtRoute(
         "GetBeerById",
-        new { id = request.Id },
-        request);
+        new { id = createdBeer.Id },
+        createdBeer);
 })
 .WithName("AddBeerWithMapper");
 
