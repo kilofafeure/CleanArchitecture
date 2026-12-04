@@ -1,19 +1,15 @@
-﻿using InterfaceAdapters_Models;
+﻿using EnterpriseLayer;
 using Microsoft.EntityFrameworkCore;
 
 namespace InterfaceAdapters_Data
 {
-    public class AppDbContext : DbContext
+    public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
     {
-        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
-        {
-        }
-
-        public DbSet<BeerModel> Beers { get; set; }
+        public DbSet<Beer> Beers => Set<Beer>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<BeerModel>().ToTable("Beer");
+            modelBuilder.Entity<Beer>().ToTable("Beer");
         }
     }
 }
