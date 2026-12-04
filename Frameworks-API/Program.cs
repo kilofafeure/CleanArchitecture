@@ -2,6 +2,8 @@ using ApplicationLayer;
 using ApplicationLayer.Interfaces;
 using EnterpriseLayer;
 using InterfaceAdapters_Data;
+using InterfaceAdapters_Mappers;
+using InterfaceAdapters_Mappers.Dto;
 using InterfaceAdapters_Models;
 using InterfaceAdapters_Presenters;
 using InterfaceAdapters_Repository;
@@ -23,7 +25,10 @@ builder.Services.AddDbContext<AppDbContext>(options => {
 
 builder.Services.AddScoped<IRepository<Beer>, Repository>();
 builder.Services.AddScoped<IPresenter<Beer, BeerViewModel>, BeerPresenter>();
+builder.Services.AddScoped<IMapper<BeerRequestDTO, Beer>, BeerMapper>();
+
 builder.Services.AddScoped<DefaultUseCase<Beer,BeerViewModel>>();
+builder.Services.AddScoped<AddBeerUseCase<BeerRequestDTO>>();
 
 var app = builder.Build();
 
@@ -96,6 +101,16 @@ app.MapPost("/beers", async Task<IResult> (CreateBeerRequest request, DefaultUse
         ToResponse(beer));
 })
 .WithName("AddBeer");
+
+app.MapPost("/beers/mapper/", async (BeerRequestDTO request, AddBeerUseCase<BeerRequestDTO> useCase) =>
+{
+    await useCase.ExecuteAsync(request);
+    return Results.CreatedAtRoute(
+        "GetBeerById",
+        new { id = request.Id },
+        request);
+})
+.WithName("AddBeerWithMapper");
 
 app.UseHttpsRedirection();
 
