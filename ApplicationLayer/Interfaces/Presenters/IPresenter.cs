@@ -1,4 +1,4 @@
-﻿namespace ApplicationLayer.Interfaces
+﻿namespace ApplicationLayer.Interfaces.Presenters
 {
     public interface IPresenter<TEntity, TOutput>
     {

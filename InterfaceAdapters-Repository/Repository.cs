@@ -1,4 +1,4 @@
-﻿using ApplicationLayer.Interfaces;
+﻿using ApplicationLayer.Interfaces.Repositories;
 using EnterpriseLayer;
 using InterfaceAdapters_Data;
 using Microsoft.EntityFrameworkCore;

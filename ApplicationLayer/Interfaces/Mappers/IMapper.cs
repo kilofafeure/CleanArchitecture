@@ -1,4 +1,4 @@
-﻿namespace ApplicationLayer.Interfaces
+﻿namespace ApplicationLayer.Interfaces.Mappers
 {
     public interface IMapper<TRequest, TResponse, TEntity>
     {

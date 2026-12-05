@@ -1,8 +1,9 @@
 ﻿using ApplicationLayer.Exception;
-using ApplicationLayer.Interfaces;
+using ApplicationLayer.Interfaces.Mappers;
+using ApplicationLayer.Interfaces.Repositories;
 using EnterpriseLayer;
 using System;
-namespace ApplicationLayer
+namespace ApplicationLayer.UseCases
 {
     public class AddBeerUseCase<TRequest, TResponse>(
         IRepository<Beer> repository,

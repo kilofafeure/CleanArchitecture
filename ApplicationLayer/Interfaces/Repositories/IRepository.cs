@@ -1,4 +1,4 @@
-﻿namespace ApplicationLayer.Interfaces
+﻿namespace ApplicationLayer.Interfaces.Repositories
 {
     public interface IRepository<T> where T : class
     {

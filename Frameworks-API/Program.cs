@@ -1,5 +1,7 @@
-using ApplicationLayer;
-using ApplicationLayer.Interfaces;
+using ApplicationLayer.Interfaces.Mappers;
+using ApplicationLayer.Interfaces.Presenters;
+using ApplicationLayer.Interfaces.Repositories;
+using ApplicationLayer.UseCases;
 using EnterpriseLayer;
 using Frameworks_API.Middlewares;
 using InterfaceAdapters_Data;

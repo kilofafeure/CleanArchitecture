@@ -1,6 +1,7 @@
-﻿using ApplicationLayer.Interfaces;
+﻿using ApplicationLayer.Interfaces.Presenters;
+using ApplicationLayer.Interfaces.Repositories;
 
-namespace ApplicationLayer
+namespace ApplicationLayer.UseCases
 {
     public class DefaultUseCase<TEntity, TOutput>(IRepository<TEntity> repository, IPresenter<TEntity, TOutput> presenter) where TEntity : class
     {
