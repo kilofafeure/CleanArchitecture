@@ -7,8 +7,10 @@
   </Folder>
   <Folder Name="/Frameworks &amp; Drivers/">
     <Project Path="Frameworks-API/Frameworks-API.csproj" Id="beb54a84-b986-4b9d-9dc7-40d6e52a6072" />
+    <Project Path="FrameworksDrivers-ExternalService/FrameworksDrivers-ExternalService.csproj" Id="6370d5b4-38f9-4f10-8233-359753fdd4d8" />
   </Folder>
   <Folder Name="/Interface Adapters/">
+    <Project Path="InterfaceAdapters-Adapters/InterfaceAdapters-Adapters.csproj" Id="ae3cdb18-075e-471a-a653-930e943cd8c2" />
     <Project Path="InterfaceAdapters-Data/InterfaceAdapters-Data.csproj" />
     <Project Path="InterfaceAdapters-Mappers/InterfaceAdapters-Mappers.csproj" Id="e7d498aa-de43-42aa-a735-bb1088f16801" />
     <Project Path="InterfaceAdapters-Models/InterfaceAdapters-Models.csproj" Id="ee0b20f3-1ca2-42b0-ab8a-5b95e4fdce9b" />

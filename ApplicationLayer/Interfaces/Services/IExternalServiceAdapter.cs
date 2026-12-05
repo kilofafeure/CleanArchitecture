@@ -4,7 +4,8 @@ using System.Text;
 
 namespace ApplicationLayer.Interfaces.Services
 {
-    public interface IExternalServiceAdapter
+    public interface IExternalServiceAdapter<T>
     {
+        Task<IEnumerable<T>> GetDataAsync();
     }
 }

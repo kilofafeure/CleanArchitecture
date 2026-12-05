@@ -1,9 +1,14 @@
 using ApplicationLayer.Interfaces.Mappers;
 using ApplicationLayer.Interfaces.Presenters;
 using ApplicationLayer.Interfaces.Repositories;
+using ApplicationLayer.Interfaces.Services;
 using ApplicationLayer.UseCases;
 using EnterpriseLayer;
 using Frameworks_API.Middlewares;
+using FrameworksDrivers_ExternalService;
+using InterfaceAdapters_Adapters.Dtos;
+using InterfaceAdapters_Adapters.Interfaces;
+using InterfaceAdapters_Adapters.Services;
 using InterfaceAdapters_Data;
 using InterfaceAdapters_Mappers;
 using InterfaceAdapters_Models;
@@ -27,9 +32,16 @@ builder.Services.AddDbContext<AppDbContext>(options => {
 });
 
 builder.Services.AddScoped<IRepository<Beer>, Repository>();
-builder.Services.AddScoped<IRepository<Beer>>(services =>
+builder.Services.AddScoped<IRepository<Beer>>(services =>   
     services.GetRequiredService<IBeerRepository>());
 builder.Services.AddScoped<IBeerRepository, Repository>();
+builder.Services.AddScoped<IExternalServiceAdapter<Post>, PostExternalServiceAdapter>();
+
+var uriPosts = builder.Configuration["BaseUrlPosts"] ?? throw new ArgumentNullException("BaseUrlPosts");
+builder.Services.AddHttpClient<IExternalService<PostServiceDto>, PostService>(client =>
+{
+    client.BaseAddress = new Uri(uriPosts);
+});
 
 builder.Services.AddScoped<IMapper<CreateBeerRequest, BeerResponse, Beer>, BeerMapper>();
 
@@ -39,6 +51,9 @@ builder.Services.AddScoped<IPresenter<Beer, BeerDetailViewModel>, BeerDetailPres
 builder.Services.AddScoped<DefaultUseCase<Beer,BeerViewModel>>();
 builder.Services.AddScoped<DefaultUseCase<Beer, BeerDetailViewModel>>();
 builder.Services.AddScoped<AddBeerUseCase<CreateBeerRequest, BeerResponse>>();
+builder.Services.AddScoped<GetPostUseCase>();
+
+
 
 var app = builder.Build();
 
@@ -141,6 +156,12 @@ app.MapGet("/beersDetails", async (DefaultUseCase<Beer, BeerDetailViewModel> use
     return Results.Ok(beers);
 })
 .WithName("GetBeersDetails");
+
+app.MapGet("/posts", async (GetPostUseCase useCase) =>
+{
+    return await useCase.ExecuteAsync();
+})
+.WithName("GetPosts");
 
 app.UseHttpsRedirection();
 
