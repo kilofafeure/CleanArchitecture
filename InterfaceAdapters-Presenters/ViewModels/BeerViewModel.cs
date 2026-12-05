@@ -1,4 +1,4 @@
-﻿namespace InterfaceAdapters_Presenters
+﻿namespace InterfaceAdapters_Presenters.ViewModels
 {
     public class BeerViewModel
     {

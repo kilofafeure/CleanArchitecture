@@ -6,6 +6,7 @@ using InterfaceAdapters_Data;
 using InterfaceAdapters_Mappers;
 using InterfaceAdapters_Models;
 using InterfaceAdapters_Presenters;
+using InterfaceAdapters_Presenters.ViewModels;
 using InterfaceAdapters_Repository;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -24,13 +25,17 @@ builder.Services.AddDbContext<AppDbContext>(options => {
 });
 
 builder.Services.AddScoped<IRepository<Beer>, Repository>();
-builder.Services.AddScoped<IPresenter<Beer, BeerViewModel>, BeerPresenter>();
-builder.Services.AddScoped<IMapper<CreateBeerRequest, BeerResponse, Beer>, BeerMapper>();
-builder.Services.AddScoped<IBeerRepository, Repository>();
 builder.Services.AddScoped<IRepository<Beer>>(services =>
     services.GetRequiredService<IBeerRepository>());
+builder.Services.AddScoped<IBeerRepository, Repository>();
+
+builder.Services.AddScoped<IMapper<CreateBeerRequest, BeerResponse, Beer>, BeerMapper>();
+
+builder.Services.AddScoped<IPresenter<Beer, BeerViewModel>, BeerPresenter>();
+builder.Services.AddScoped<IPresenter<Beer, BeerDetailViewModel>, BeerDetailPresenter>();
 
 builder.Services.AddScoped<DefaultUseCase<Beer,BeerViewModel>>();
+builder.Services.AddScoped<DefaultUseCase<Beer, BeerDetailViewModel>>();
 builder.Services.AddScoped<AddBeerUseCase<CreateBeerRequest, BeerResponse>>();
 
 var app = builder.Build();
@@ -117,6 +122,24 @@ app.MapPost("/beers/mapper/", async (CreateBeerRequest request, AddBeerUseCase<C
         createdBeer);
 })
 .WithName("AddBeerWithMapper");
+
+app.MapGet("/beerDetail/{id:int}", async (int id, DefaultUseCase<Beer, BeerDetailViewModel> useCase) =>
+{
+    var beerViewModel = await useCase.GetByIdWithPresenterAsync(id);
+    if (beerViewModel is null)
+        return Results.NotFound();
+
+    return Results.Ok(beerViewModel);
+})
+.WithName("GetBeerDetail");
+
+app.MapGet("/beersDetails", async (DefaultUseCase<Beer, BeerDetailViewModel> useCase) =>
+{
+    var beers = await useCase.GetAllAsync();
+    return Results.Ok(beers);
+})
+.WithName("GetBeersDetails");
+
 
 app.UseHttpsRedirection();
 
