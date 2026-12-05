@@ -1,4 +1,5 @@
-﻿using ApplicationLayer.Interfaces;
+﻿using ApplicationLayer.Exception;
+using ApplicationLayer.Interfaces;
 using EnterpriseLayer;
 using System;
 namespace ApplicationLayer
@@ -14,12 +15,12 @@ namespace ApplicationLayer
 
             if (string.IsNullOrWhiteSpace(beer.Name))
             {
-                throw new ArgumentException("Beer name cannot be null or empty.");
+                throw new ValidationException("Beer name cannot be null or empty.");
             }
 
             if (beer.Alcohol < 0 || beer.Alcohol > 100)
             {
-                throw new ArgumentOutOfRangeException("Alcohol percentage must be between 0 and 100.", nameof(beer.Alcohol));
+                throw new ValidationException("Alcohol percentage must be between 0 and 100.");
             }
 
             await _repository.AddAsync(beer);

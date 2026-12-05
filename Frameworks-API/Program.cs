@@ -1,6 +1,7 @@
 using ApplicationLayer;
 using ApplicationLayer.Interfaces;
 using EnterpriseLayer;
+using Frameworks_API.Middlewares;
 using InterfaceAdapters_Data;
 using InterfaceAdapters_Mappers;
 using InterfaceAdapters_Mappers.Dto;
@@ -41,6 +42,9 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
+
+//Middleware
+app.UseMiddleware<ExceptionMiddleware>();
 
 app.MapGet("/beers", async (DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
