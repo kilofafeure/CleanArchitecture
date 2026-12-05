@@ -58,13 +58,13 @@ app.MapGet("/beers", async (DefaultUseCase<Beer, BeerViewModel> useCase) =>
     var beers = await useCase.GetAllWithPresenterAsync();
     return Results.Ok(beers);
 })
-.WithName("GetBeers");
+.WithName("GetBeersWithPresenter");
 
 app.MapGet("/beers/raw", async (DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
     return Results.Ok(await useCase.GetAllEntitiesAsync());
 })
-.WithName("GetBeersWithoutPresenter");
+.WithName("GetBeers");
 
 app.MapGet("/beers/{id:int}", async Task<IResult> (
     int id,
@@ -77,7 +77,7 @@ app.MapGet("/beers/{id:int}", async Task<IResult> (
 
     return Results.Ok(beerViewModel);
 })
-.WithName("GetBeerById");
+.WithName("GetBeerWithPresenterById");
 
 app.MapGet("/beers/raw/{id:int}", async (int id, DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
@@ -86,7 +86,7 @@ app.MapGet("/beers/raw/{id:int}", async (int id, DefaultUseCase<Beer, BeerViewMo
         ? Results.NotFound()
         : Results.Ok(ToResponse(beer));
 })
-.WithName("GetBeerWithoutPresenterById");
+.WithName("GetBeerById");
 
 app.MapPost("/beers", async Task<IResult> (CreateBeerRequest request, DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
@@ -139,7 +139,6 @@ app.MapGet("/beersDetails", async (DefaultUseCase<Beer, BeerDetailViewModel> use
     return Results.Ok(beers);
 })
 .WithName("GetBeersDetails");
-
 
 app.UseHttpsRedirection();
 
