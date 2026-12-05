@@ -23,7 +23,7 @@ namespace ApplicationLayer
             return beer is null ? default : _presenter.Present(beer);
         }
 
-        public async Task<IEnumerable<TOutput>> GetAllAsync()
+        public async Task<IEnumerable<TOutput>> GetAllWithPresenterAsync()
         {
             var entities = await _repository.GetAllAsync();
             return _presenter.Present(entities);

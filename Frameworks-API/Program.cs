@@ -55,7 +55,7 @@ app.UseMiddleware<ExceptionMiddleware>();
 
 app.MapGet("/beers", async (DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
-    var beers = await useCase.GetAllAsync();
+    var beers = await useCase.GetAllWithPresenterAsync();
     return Results.Ok(beers);
 })
 .WithName("GetBeers");
@@ -135,7 +135,7 @@ app.MapGet("/beerDetail/{id:int}", async (int id, DefaultUseCase<Beer, BeerDetai
 
 app.MapGet("/beersDetails", async (DefaultUseCase<Beer, BeerDetailViewModel> useCase) =>
 {
-    var beers = await useCase.GetAllAsync();
+    var beers = await useCase.GetAllWithPresenterAsync();
     return Results.Ok(beers);
 })
 .WithName("GetBeersDetails");
