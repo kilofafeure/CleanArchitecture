@@ -1,8 +1,8 @@
 ﻿namespace ApplicationLayer.Interfaces
 {
-    public interface IMapper<TDTO, TOutput>
+    public interface IMapper<TRequest, TResponse, TEntity>
     {
-        TOutput ToEntity(TDTO dto);
-        TDTO ToDTO(TOutput entity);
+        TEntity ToEntity(TRequest request);
+        TResponse ToDTO(TEntity entity);
     }
 }

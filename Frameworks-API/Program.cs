@@ -4,7 +4,6 @@ using EnterpriseLayer;
 using Frameworks_API.Middlewares;
 using InterfaceAdapters_Data;
 using InterfaceAdapters_Mappers;
-using InterfaceAdapters_Mappers.Dto;
 using InterfaceAdapters_Models;
 using InterfaceAdapters_Presenters;
 using InterfaceAdapters_Repository;
@@ -26,10 +25,10 @@ builder.Services.AddDbContext<AppDbContext>(options => {
 
 builder.Services.AddScoped<IRepository<Beer>, Repository>();
 builder.Services.AddScoped<IPresenter<Beer, BeerViewModel>, BeerPresenter>();
-builder.Services.AddScoped<IMapper<BeerRequestDTO, Beer>, BeerMapper>();
+builder.Services.AddScoped<IMapper<CreateBeerRequest, BeerResponse, Beer>, BeerMapper>();
 
 builder.Services.AddScoped<DefaultUseCase<Beer,BeerViewModel>>();
-builder.Services.AddScoped<AddBeerUseCase<BeerRequestDTO>>();
+builder.Services.AddScoped<AddBeerUseCase<CreateBeerRequest, BeerResponse>>();
 
 var app = builder.Build();
 
@@ -106,7 +105,7 @@ app.MapPost("/beers", async Task<IResult> (CreateBeerRequest request, DefaultUse
 })
 .WithName("AddBeer");
 
-app.MapPost("/beers/mapper/", async (BeerRequestDTO request, AddBeerUseCase<BeerRequestDTO> useCase) =>
+app.MapPost("/beers/mapper/", async (CreateBeerRequest request, AddBeerUseCase<CreateBeerRequest, BeerResponse> useCase) =>
 {
     var createdBeer = await useCase.ExecuteAsync(request);
     return Results.CreatedAtRoute(

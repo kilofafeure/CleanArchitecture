@@ -4,14 +4,14 @@ using EnterpriseLayer;
 using System;
 namespace ApplicationLayer
 {
-    public class AddBeerUseCase<TDTO>(IRepository<Beer> repository, IMapper<TDTO, Beer> mapper)
+    public class AddBeerUseCase<TRequest, TResponse>(IRepository<Beer> repository, IMapper<TRequest, TResponse, Beer> mapper)
     {
         private readonly IRepository<Beer> _repository = repository;
-        private readonly IMapper<TDTO, Beer> _mapper = mapper;
+        private readonly IMapper<TRequest, TResponse, Beer> _mapper = mapper;
 
-        public async Task<TDTO> ExecuteAsync(TDTO dto)
+        public async Task<TResponse> ExecuteAsync(TRequest request)
         {
-            var beer = _mapper.ToEntity(dto);
+            var beer = _mapper.ToEntity(request);
 
             if (string.IsNullOrWhiteSpace(beer.Name))
             {

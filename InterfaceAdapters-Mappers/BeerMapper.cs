@@ -1,30 +1,24 @@
 ﻿using ApplicationLayer.Interfaces;
 using EnterpriseLayer;
-using InterfaceAdapters_Mappers.Dto;
+using InterfaceAdapters_Models;
 
 namespace InterfaceAdapters_Mappers
 {
-    public class BeerMapper : IMapper<BeerRequestDTO, Beer>
+    public class BeerMapper : IMapper<CreateBeerRequest, BeerResponse, Beer>
     {
-        public Beer ToEntity(BeerRequestDTO dto)
+        public Beer ToEntity(CreateBeerRequest request)
         {
             return new Beer
             {
-                Name = dto.Name,
-                Style = dto.Style,
-                Alcohol = dto.Alcohol
+                Name = request.Name,
+                Style = request.Style,
+                Alcohol = request.Alcohol
             };
         }
 
-        public BeerRequestDTO ToDTO(Beer entity)
+        public BeerResponse ToDTO(Beer entity)
         {
-            return new BeerRequestDTO
-            {
-                Id = entity.Id,
-                Name = entity.Name,
-                Style = entity.Style,
-                Alcohol = entity.Alcohol
-            };
+            return new BeerResponse(entity.Id, entity.Name, entity.Style, entity.Alcohol);
         }
     }
 }
