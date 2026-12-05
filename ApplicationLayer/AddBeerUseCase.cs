@@ -4,9 +4,14 @@ using EnterpriseLayer;
 using System;
 namespace ApplicationLayer
 {
-    public class AddBeerUseCase<TRequest, TResponse>(IRepository<Beer> repository, IMapper<TRequest, TResponse, Beer> mapper)
+    public class AddBeerUseCase<TRequest, TResponse>(
+        IRepository<Beer> repository,
+        IBeerRepository beerRepository,
+        IMapper<TRequest, TResponse, Beer> mapper
+        )
     {
         private readonly IRepository<Beer> _repository = repository;
+        private readonly IBeerRepository _beerRepository = beerRepository;
         private readonly IMapper<TRequest, TResponse, Beer> _mapper = mapper;
 
         public async Task<TResponse> ExecuteAsync(TRequest request)
@@ -21,6 +26,11 @@ namespace ApplicationLayer
             if (beer.Alcohol < 0 || beer.Alcohol > 100)
             {
                 throw new ValidationException("Alcohol percentage must be between 0 and 100.");
+            }
+
+            if (await _beerRepository.ExistsByNameAndStyleAsync(beer.Name, beer.Style))
+            {
+                throw new ValidationException("Existing beer with that name and style.");
             }
 
             await _repository.AddAsync(beer);

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InterfaceAdapters_Repository
 {
-    public class Repository(AppDbContext dbContext) : IRepository<Beer>
+    public class Repository(AppDbContext dbContext) : IRepository<Beer>, IBeerRepository
     {
         private readonly AppDbContext _dbContext = dbContext;
 
@@ -24,5 +24,9 @@ namespace InterfaceAdapters_Repository
         {
             return await _dbContext.Beers.FindAsync(id);
         }
+
+        public Task<bool> ExistsByNameAndStyleAsync(string name, string style) =>
+            dbContext.Beers.AnyAsync(beer =>
+                beer.Name == name && beer.Style == style);
     }
 }

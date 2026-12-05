@@ -26,6 +26,9 @@ builder.Services.AddDbContext<AppDbContext>(options => {
 builder.Services.AddScoped<IRepository<Beer>, Repository>();
 builder.Services.AddScoped<IPresenter<Beer, BeerViewModel>, BeerPresenter>();
 builder.Services.AddScoped<IMapper<CreateBeerRequest, BeerResponse, Beer>, BeerMapper>();
+builder.Services.AddScoped<IBeerRepository, Repository>();
+builder.Services.AddScoped<IRepository<Beer>>(services =>
+    services.GetRequiredService<IBeerRepository>());
 
 builder.Services.AddScoped<DefaultUseCase<Beer,BeerViewModel>>();
 builder.Services.AddScoped<AddBeerUseCase<CreateBeerRequest, BeerResponse>>();
