@@ -52,7 +52,7 @@ builder.Services.AddScoped<DefaultUseCase<Beer,BeerViewModel>>();
 builder.Services.AddScoped<DefaultUseCase<Beer, BeerDetailViewModel>>();
 builder.Services.AddScoped<AddBeerUseCase<CreateBeerRequest, BeerResponse>>();
 builder.Services.AddScoped<GetPostUseCase>();
-builder.Services.AddScoped<BeerPresenterDTOUseCase<CreateBeerRequest, BeerResponse, BeerViewModel>>();
+builder.Services.AddScoped<BeerPresenterDTOMapperUseCase<CreateBeerRequest, BeerResponse, BeerViewModel>>();
 
 var app = builder.Build();
 
@@ -158,11 +158,11 @@ app.MapPost("/beers", async Task<IResult> (CreateBeerRequest request, DefaultUse
 
 #endregion
 
-#region "****************** Presenter & DTO ******************"
+#region "****************** Presenter & DTO & Mapper ******************"
 
 app.MapGet(
     "/beers/presenter-dto",
-    async (BeerPresenterDTOUseCase<
+    async (BeerPresenterDTOMapperUseCase<
         CreateBeerRequest,
         BeerResponse,
         BeerViewModel> useCase) =>
@@ -176,7 +176,7 @@ app.MapPost(
     "/beers/presenter-dto",
     async (
         CreateBeerRequest request,
-        BeerPresenterDTOUseCase<
+        BeerPresenterDTOMapperUseCase<
             CreateBeerRequest,
             BeerResponse,
             BeerViewModel> useCase) =>

@@ -6,7 +6,7 @@ using EnterpriseLayer;
 
 namespace ApplicationLayer.UseCases;
 
-public class BeerPresenterDTOUseCase<TRequest, TResponse, TOutput>(
+public class BeerPresenterDTOMapperUseCase<TRequest, TResponse, TOutput>(
     IBeerRepository repository,
     IMapper<TRequest, TResponse, Beer> mapper,
     IPresenter<Beer, TOutput> presenter)
@@ -20,6 +20,9 @@ public class BeerPresenterDTOUseCase<TRequest, TResponse, TOutput>(
     public async Task<TResponse> AddBeerAsync(TRequest request)
     {
         var beer = mapper.ToEntity(request);
+
+        if (string.IsNullOrWhiteSpace(beer.Name))
+            throw new ValidationException("Beer name cannot be null or empty.");
 
         beer.Name = beer.Name.Trim();
         beer.Style = beer.Style.Trim();
