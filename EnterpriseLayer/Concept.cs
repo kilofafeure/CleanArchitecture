@@ -1,14 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace EnterpriseLayer
+﻿namespace EnterpriseLayer
 {
-    public class Concept(int idBeer, int quantity, decimal unitPrice)
+    public class Concept
     {
-        public int IdBeer { get; } = idBeer;
-        public int Quantity { get; } = quantity;
-        public decimal UnitPrice { get; } = unitPrice;
+        private Concept() { }
+
+        public int IdBeer { get; private set; }
+        public int Quantity { get; private set; }
+        public decimal UnitPrice { get; private set; }
         public decimal Price => Quantity * UnitPrice;
+
+        public Concept(int idBeer, int quantity, decimal unitPrice)
+        {
+            IdBeer = idBeer;
+            Quantity = quantity;
+            UnitPrice = unitPrice;
+        }
     }
 }

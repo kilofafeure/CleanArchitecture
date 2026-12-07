@@ -31,10 +31,10 @@ builder.Services.AddDbContext<AppDbContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
-builder.Services.AddScoped<IRepository<Beer>, Repository>();
+builder.Services.AddScoped<IRepository<Beer>, BeerRepository>();
 builder.Services.AddScoped<IRepository<Beer>>(services =>   
     services.GetRequiredService<IBeerRepository>());
-builder.Services.AddScoped<IBeerRepository, Repository>();
+builder.Services.AddScoped<IBeerRepository, BeerRepository>();
 builder.Services.AddScoped<ISaleRepository, SaleRepository>();
 builder.Services.AddScoped<IMapper<SaleRequest, SaleResponse, Sale>, SaleMapper>();
 builder.Services.AddScoped<GenerateSaleUseCase<SaleRequest, SaleResponse>>();
@@ -245,6 +245,14 @@ app.MapGet("/sales/date-range", async (
     return Results.Ok(await useCase.GetByDateRangeAsync(startDate, endDate));
 })
 .WithName("GetSalesByDateRange");
+
+app.MapGet("/sales/total-greater-than", async (
+    decimal total,
+    GetSalesUseCase<SaleRequest, SaleResponse> useCase) =>
+{
+    return Results.Ok(await useCase.ExecuteAsync(sale => sale.Total > total));
+})
+.WithName("GetSalesWithTotalGreaterThan");
 
 #endregion
 

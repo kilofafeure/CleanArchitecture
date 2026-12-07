@@ -8,7 +8,7 @@ No pretende ser una plantilla de producción: incluye operaciones duplicadas del
 
 - **EnterpriseLayer**: entidades y reglas de dominio. `Beer` contiene los datos de la cerveza y comportamiento propio del dominio; `Sale` y `Concept` representan una venta y sus conceptos, y `Sale` calcula el total.
 - **ApplicationLayer**: contratos y casos de uso. Define abstracciones como `IRepository<T>`, los contratos especializados `IBeerRepository` e `ISaleRepository`, `IMapper<TRequest, TResponse, TEntity>` e `IPresenter<TEntity, TOutput>`. `AddBeerUseCase` valida los datos y coordina la comprobación de duplicados; `GenerateSaleUseCase` valida los conceptos y coordina la creación de ventas, mientras que `GetSalesUseCase` obtiene ventas por ID, todas las ventas o por intervalo de fechas.
-- **InterfaceAdapters-Data**: contexto de Entity Framework Core y configuración de persistencia con SQL Server. `SaleRecord` y `SaleConceptRecord` son modelos de persistencia separados de las entidades del dominio y los DTO.
+- **InterfaceAdapters-Data**: contexto de Entity Framework Core y configuración de persistencia con SQL Server. `Sale` y `Concept` se mapean directamente a las tablas `Sale` y `Concept`; los DTO siguen separados de las entidades persistidas.
 - **InterfaceAdapters-Repository**: implementación de los contratos de repositorio usando el contexto de datos; consulta si ya existe una cerveza con el mismo nombre y estilo y persiste/consulta ventas y sus conceptos.
 - **InterfaceAdapters-Mappers**: conversión entre los DTO de petición/respuesta y las entidades de dominio.
 - **InterfaceAdapters-Models**: modelos de petición y respuesta que pueden compartirse entre distintos adaptadores de entrada. `CreateBeerRequest` y `SaleRequest` no incluyen IDs de entidades raíz; `BeerResponse` y `SaleResponse` incluyen el ID generado.
@@ -22,7 +22,7 @@ En el Explorador de soluciones, los proyectos se agrupan visualmente bajo `Appli
 
 El flujo del POST con mapper es: API recibe `CreateBeerRequest` → `AddBeerUseCase` valida nombre y graduación, y comprueba duplicidad por nombre/estilo → `BeerMapper` convierte el DTO en `Beer` → el repositorio guarda la entidad → el mapper crea `BeerResponse` con el ID generado.
 
-El flujo de ventas es: API recibe `SaleRequest` con una lista de conceptos → `GenerateSaleUseCase` valida que haya conceptos y que cada ID de cerveza, cantidad y precio unitario sean positivos → `SaleMapper` crea `Sale` y sus `Concept` → `ISaleRepository` persiste mediante `SaleRecord`/`SaleConceptRecord` → el mapper devuelve `SaleResponse` con el ID generado. `Sale.Total` se calcula a partir de los conceptos; el rango de fechas de consulta incluye ambos extremos.
+El flujo de ventas es: API recibe `SaleRequest` con una lista de conceptos → `GenerateSaleUseCase` valida que haya conceptos y que cada ID de cerveza, cantidad y precio unitario sean positivos → `SaleMapper` crea `Sale` y sus `Concept` → `ISaleRepository` persiste las entidades de dominio mapeadas directamente por EF Core → el mapper devuelve `SaleResponse` con el ID generado. `Sale.Total` se calcula a partir de los conceptos. Las búsquedas con `IRepositorySearch<Sale, Sale>` aplican en SQL los predicados que EF Core pueda traducir.
 
 ## Endpoints y variantes didácticas
 
@@ -38,6 +38,7 @@ La API mantiene rutas con operaciones similares que ilustran enfoques distintos:
 - `POST /sales`: crea una venta; recibe `SaleRequest` con `concepts` (cada concepto contiene `idBeer`, `quantity` y `unitPrice`) y devuelve `SaleResponse` con el ID generado.
 - `GET /sales/{id}`: obtiene una venta y sus conceptos por ID; devuelve 404 si no existe.
 - `GET /sales`: obtiene todas las ventas con sus conceptos.
+- `GET /sales/total-greater-than?total={total}`: busca ventas cuyo total sea estrictamente mayor que el valor indicado. Usa `IRepositorySearch<Sale, Sale>` mediante `GetSalesUseCase.ExecuteAsync`.
 - `GET /sales/date-range?startDate={startDate}&endDate={endDate}`: obtiene ventas cuya fecha está entre los límites inclusivos. Envía fechas parseables por .NET, por ejemplo `2026-01-01T00:00:00Z`; responde 400 si `startDate` es posterior a `endDate`.
 - `POST /beers`: crea una cerveza a partir de `CreateBeerRequest`, con mapeo y validación del nombre realizados directamente en la API.
 - `POST /beers/mapper/`: crea una cerveza mediante `CreateBeerRequest`, `BeerMapper` y `AddBeerUseCase`; valida nombre y graduación, comprueba que no exista otra con el mismo nombre y estilo, y devuelve `BeerResponse` con el ID generado.

@@ -1,8 +1,8 @@
 ﻿using ApplicationLayer.Interfaces.Repositories;
 using EnterpriseLayer;
 using InterfaceAdapters_Data;
-using InterfaceAdapters_Data.Persistence;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace InterfaceAdapters_Repository
 {
@@ -12,70 +12,51 @@ namespace InterfaceAdapters_Repository
 
         public async Task AddAsync(Sale entity)
         {
-            await AddSaleAsync(entity);
+            await _dbContext.Sales.AddAsync(entity);
+            await _dbContext.SaveChangesAsync();
         }
 
         public async Task<Sale> AddSaleAsync(Sale sale)
         {
-            var saleRecord = new SaleRecord
-            {
-                CreationDate = sale.Date,
-                Total = sale.Total,
-                Concepts = sale.Concepts.Select(concept => new SaleConceptRecord
-                {
-                    IdBeer = concept.IdBeer,
-                    Quantity = concept.Quantity,
-                    UnitPrice = concept.UnitPrice
-                }).ToList()
-            };
-
-            await _dbContext.Sales.AddAsync(saleRecord);
+            await _dbContext.Sales.AddAsync(sale);
             await _dbContext.SaveChangesAsync();
-
-            return ToEntity(saleRecord);
+            return sale;
         }
 
         public async Task<IEnumerable<Sale>> GetAllAsync()
         {
-            var saleRecords = await _dbContext.Sales
+            return await _dbContext.Sales
                 .Include(sale => sale.Concepts)
                 .AsNoTracking()
                 .ToListAsync();
-
-            return [.. saleRecords.Select(ToEntity)];
         }
 
         public async Task<Sale?> GetByIdAsync(int id)
         {
-            var saleRecord = await _dbContext.Sales
+            return await _dbContext.Sales
                 .Include(sale => sale.Concepts)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(sale => sale.Id == id);
-
-            return saleRecord is null ? null : ToEntity(saleRecord);
         }
 
         public async Task<IEnumerable<Sale>> GetByDateRangeAsync(DateTime startDate, DateTime endDate)
         {
-            var saleRecords = await _dbContext.Sales
+            return await _dbContext.Sales
                 .Include(sale => sale.Concepts)
                 .AsNoTracking()
-                .Where(sale => sale.CreationDate >= startDate && sale.CreationDate <= endDate)
+                .Where(sale => sale.Date >= startDate && sale.Date <= endDate)
                 .ToListAsync();
-
-            return [.. saleRecords.Select(ToEntity)];
         }
 
-        private static Sale ToEntity(SaleRecord record)
+        public async Task<IEnumerable<Sale>> GetAsync(Expression<Func<Sale, bool>> predicate)
         {
-            var concepts = record.Concepts
-                .Select(concept => new Concept(
-                    concept.IdBeer,
-                    concept.Quantity,
-                    concept.UnitPrice))
-                .ToList();
+            ArgumentNullException.ThrowIfNull(predicate);
 
-            return new Sale(record.Id, record.CreationDate, concepts);
+            return await _dbContext.Sales
+                .AsNoTracking()
+                .Where(predicate)
+                .Include(sale => sale.Concepts)
+                .ToListAsync();
         }
     }
 }

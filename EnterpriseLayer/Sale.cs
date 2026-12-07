@@ -1,15 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace EnterpriseLayer
+﻿namespace EnterpriseLayer
 {
     public class Sale
     {
-        public int Id { get; }
-        public DateTime Date { get; }
-        public decimal Total { get; }
-        public List<Concept> Concepts { get; } = [];
+        private Sale() { }
+
+        public int Id { get; private set; }
+        public DateTime Date { get; private set; }
+        public decimal Total { get; private set; }
+        public List<Concept> Concepts { get; private set; } = [];
 
         public Sale(DateTime date, List<Concept> concepts)
         {
@@ -19,14 +17,12 @@ namespace EnterpriseLayer
         }
 
         public Sale(int id, DateTime date, List<Concept> concepts)
+            : this(date, concepts)
         {
             Id = id;
-            Date = date;
-            Concepts = concepts;
-            Total = GetTotal();
         }
 
         private decimal GetTotal()
-            => Concepts.Sum(c => c.Price);
+            => Concepts.Sum(concept => concept.Price);
     }
 }

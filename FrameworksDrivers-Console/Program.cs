@@ -21,10 +21,10 @@ var container = new ServiceCollection()
     {
         options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
     })
-    .AddScoped<IRepository<Beer>, Repository>()
+    .AddScoped<IRepository<Beer>, BeerRepository>()
     .AddScoped<IRepository<Beer>>(services =>
         services.GetRequiredService<IBeerRepository>())
-    .AddScoped<IBeerRepository, Repository>()
+    .AddScoped<IBeerRepository, BeerRepository>()
     .AddScoped<DefaultUseCase<Beer, BeerViewModel>>()
     .AddScoped<IPresenter<Beer, BeerViewModel>, BeerPresenter>()
     .BuildServiceProvider();
