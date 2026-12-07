@@ -6,7 +6,7 @@ using EnterpriseLayer;
 
 namespace ApplicationLayer.UseCases;
 
-public class GetBeerPresenterDTOUseCase<TRequest, TResponse, TOutput>(
+public class BeerPresenterDTOUseCase<TRequest, TResponse, TOutput>(
     IBeerRepository repository,
     IMapper<TRequest, TResponse, Beer> mapper,
     IPresenter<Beer, TOutput> presenter)
