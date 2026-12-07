@@ -53,8 +53,6 @@ builder.Services.AddScoped<DefaultUseCase<Beer, BeerDetailViewModel>>();
 builder.Services.AddScoped<AddBeerUseCase<CreateBeerRequest, BeerResponse>>();
 builder.Services.AddScoped<GetPostUseCase>();
 
-
-
 var app = builder.Build();
 
 static BeerResponse ToResponse(Beer beer) =>
@@ -70,18 +68,33 @@ if (app.Environment.IsDevelopment())
 //Middleware
 app.UseMiddleware<ExceptionMiddleware>();
 
-app.MapGet("/beers", async (DefaultUseCase<Beer, BeerViewModel> useCase) =>
-{
-    var beers = await useCase.GetAllWithPresenterAsync();
-    return Results.Ok(beers);
-})
-.WithName("GetBeersWithPresenter");
+#region "****************** Get Raw Data ******************"
 
 app.MapGet("/beers/raw", async (DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
     return Results.Ok(await useCase.GetAllEntitiesAsync());
 })
 .WithName("GetBeers");
+
+app.MapGet("/beers/raw/{id:int}", async (int id, DefaultUseCase<Beer, BeerViewModel> useCase) =>
+{
+    var beer = await useCase.GetByIdAsync(id);
+    return beer is null
+        ? Results.NotFound()
+        : Results.Ok(ToResponse(beer));
+})
+.WithName("GetBeerById");
+
+#endregion
+
+#region "****************** Get Presenters ******************"
+
+app.MapGet("/beers", async (DefaultUseCase<Beer, BeerViewModel> useCase) =>
+{
+    var beers = await useCase.GetAllWithPresenterAsync();
+    return Results.Ok(beers);
+})
+.WithName("GetBeersWithPresenter");
 
 app.MapGet("/beers/{id:int}", async Task<IResult> (
     int id,
@@ -96,14 +109,26 @@ app.MapGet("/beers/{id:int}", async Task<IResult> (
 })
 .WithName("GetBeerWithPresenterById");
 
-app.MapGet("/beers/raw/{id:int}", async (int id, DefaultUseCase<Beer, BeerViewModel> useCase) =>
+app.MapGet("/beerDetail/{id:int}", async (int id, DefaultUseCase<Beer, BeerDetailViewModel> useCase) =>
 {
-    var beer = await useCase.GetByIdAsync(id);
-    return beer is null
-        ? Results.NotFound()
-        : Results.Ok(ToResponse(beer));
+    var beerViewModel = await useCase.GetByIdWithPresenterAsync(id);
+    if (beerViewModel is null)
+        return Results.NotFound();
+
+    return Results.Ok(beerViewModel);
 })
-.WithName("GetBeerById");
+.WithName("GetBeerDetail");
+
+app.MapGet("/beersDetails", async (DefaultUseCase<Beer, BeerDetailViewModel> useCase) =>
+{
+    var beers = await useCase.GetAllWithPresenterAsync();
+    return Results.Ok(beers);
+})
+.WithName("GetBeersDetails");
+
+#endregion
+
+#region "****************** Post Raw ******************"
 
 app.MapPost("/beers", async Task<IResult> (CreateBeerRequest request, DefaultUseCase<Beer, BeerViewModel> useCase) =>
 {
@@ -130,6 +155,10 @@ app.MapPost("/beers", async Task<IResult> (CreateBeerRequest request, DefaultUse
 })
 .WithName("AddBeer");
 
+#endregion
+
+#region "****************** Post Mapper ******************"
+
 app.MapPost("/beers/mapper/", async (CreateBeerRequest request, AddBeerUseCase<CreateBeerRequest, BeerResponse> useCase) =>
 {
     var createdBeer = await useCase.ExecuteAsync(request);
@@ -140,22 +169,9 @@ app.MapPost("/beers/mapper/", async (CreateBeerRequest request, AddBeerUseCase<C
 })
 .WithName("AddBeerWithMapper");
 
-app.MapGet("/beerDetail/{id:int}", async (int id, DefaultUseCase<Beer, BeerDetailViewModel> useCase) =>
-{
-    var beerViewModel = await useCase.GetByIdWithPresenterAsync(id);
-    if (beerViewModel is null)
-        return Results.NotFound();
+#endregion
 
-    return Results.Ok(beerViewModel);
-})
-.WithName("GetBeerDetail");
-
-app.MapGet("/beersDetails", async (DefaultUseCase<Beer, BeerDetailViewModel> useCase) =>
-{
-    var beers = await useCase.GetAllWithPresenterAsync();
-    return Results.Ok(beers);
-})
-.WithName("GetBeersDetails");
+#region "****************** External Services ******************"
 
 app.MapGet("/posts", async (GetPostUseCase useCase) =>
 {
@@ -163,8 +179,8 @@ app.MapGet("/posts", async (GetPostUseCase useCase) =>
 })
 .WithName("GetPosts");
 
+#endregion
+
 app.UseHttpsRedirection();
 
-app.Run();
-
-    
+app.Run(); 
