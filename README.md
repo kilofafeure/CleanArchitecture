@@ -6,12 +6,12 @@ No pretende ser una plantilla de producción: incluye operaciones duplicadas del
 
 ## Estructura
 
-- **EnterpriseLayer**: entidades y reglas de dominio. `Beer` contiene los datos de la cerveza y comportamiento propio del dominio.
-- **ApplicationLayer**: contratos y casos de uso. Define abstracciones como `IRepository<T>`, el contrato especializado `IBeerRepository`, `IMapper<TRequest, TResponse, TEntity>` e `IPresenter<TEntity, TOutput>`. `AddBeerUseCase` valida los datos y coordina la comprobación de duplicados antes de persistir.
-- **InterfaceAdapters-Data**: contexto de Entity Framework Core y configuración de persistencia con SQL Server.
-- **InterfaceAdapters-Repository**: implementación de los contratos de repositorio usando el contexto de datos; consulta si ya existe una cerveza con el mismo nombre y estilo.
-- **InterfaceAdapters-Mappers**: conversión entre los DTO de creación y respuesta y la entidad de dominio.
-- **InterfaceAdapters-Models**: modelos de petición y respuesta que pueden compartirse entre distintos adaptadores de entrada. `CreateBeerRequest` no incluye el ID; `BeerResponse` sí lo incluye para devolver el ID generado.
+- **EnterpriseLayer**: entidades y reglas de dominio. `Beer` contiene los datos de la cerveza y comportamiento propio del dominio; `Sale` y `Concept` representan una venta y sus conceptos, y `Sale` calcula el total.
+- **ApplicationLayer**: contratos y casos de uso. Define abstracciones como `IRepository<T>`, los contratos especializados `IBeerRepository` e `ISaleRepository`, `IMapper<TRequest, TResponse, TEntity>` e `IPresenter<TEntity, TOutput>`. `AddBeerUseCase` valida los datos y coordina la comprobación de duplicados; `GenerateSaleUseCase` valida los conceptos y coordina la creación de ventas, mientras que `GetSalesUseCase` obtiene ventas por ID, todas las ventas o por intervalo de fechas.
+- **InterfaceAdapters-Data**: contexto de Entity Framework Core y configuración de persistencia con SQL Server. `SaleRecord` y `SaleConceptRecord` son modelos de persistencia separados de las entidades del dominio y los DTO.
+- **InterfaceAdapters-Repository**: implementación de los contratos de repositorio usando el contexto de datos; consulta si ya existe una cerveza con el mismo nombre y estilo y persiste/consulta ventas y sus conceptos.
+- **InterfaceAdapters-Mappers**: conversión entre los DTO de petición/respuesta y las entidades de dominio.
+- **InterfaceAdapters-Models**: modelos de petición y respuesta que pueden compartirse entre distintos adaptadores de entrada. `CreateBeerRequest` y `SaleRequest` no incluyen IDs de entidades raíz; `BeerResponse` y `SaleResponse` incluyen el ID generado.
 - **InterfaceAdapters-Presenters**: transformación de entidades a modelos de presentación. `BeerPresenter` produce una vista resumida y `BeerDetailPresenter` añade detalles derivados de la entidad, como el color y un mensaje según la graduación.
 - **InterfaceAdapters-Adapters**: puerto para el servicio externo y adaptador que transforma los DTO externos en entidades `Post` para la aplicación.
 - **Frameworks-API**: API HTTP, configuración de dependencias y composición de las implementaciones. Su middleware convierte las excepciones de validación de la aplicación en respuestas HTTP 400. También configura el cliente HTTP tipado para el servicio externo y expone `GET /posts`.
@@ -21,6 +21,8 @@ No pretende ser una plantilla de producción: incluye operaciones duplicadas del
 En el Explorador de soluciones, los proyectos se agrupan visualmente bajo `Application Business Rules`, `Enterprise Business Rules`, `Interface Adapters` y `Frameworks & Drivers`. Estas carpetas no cambian su ubicación física ni sus referencias.
 
 El flujo del POST con mapper es: API recibe `CreateBeerRequest` → `AddBeerUseCase` valida nombre y graduación, y comprueba duplicidad por nombre/estilo → `BeerMapper` convierte el DTO en `Beer` → el repositorio guarda la entidad → el mapper crea `BeerResponse` con el ID generado.
+
+El flujo de ventas es: API recibe `SaleRequest` con una lista de conceptos → `GenerateSaleUseCase` valida que haya conceptos y que cada ID de cerveza, cantidad y precio unitario sean positivos → `SaleMapper` crea `Sale` y sus `Concept` → `ISaleRepository` persiste mediante `SaleRecord`/`SaleConceptRecord` → el mapper devuelve `SaleResponse` con el ID generado. `Sale.Total` se calcula a partir de los conceptos; el rango de fechas de consulta incluye ambos extremos.
 
 ## Endpoints y variantes didácticas
 
@@ -33,6 +35,10 @@ La API mantiene rutas con operaciones similares que ilustran enfoques distintos:
 - `GET /beersDetails`: lista usando `BeerDetailPresenter` (`BeerDetailViewModel`).
 - `GET /beerDetail/{id}`: obtiene una cerveza por ID usando `BeerDetailPresenter`.
 - `GET /posts`: obtiene publicaciones del servicio externo y las transforma a entidades de aplicación.
+- `POST /sales`: crea una venta; recibe `SaleRequest` con `concepts` (cada concepto contiene `idBeer`, `quantity` y `unitPrice`) y devuelve `SaleResponse` con el ID generado.
+- `GET /sales/{id}`: obtiene una venta y sus conceptos por ID; devuelve 404 si no existe.
+- `GET /sales`: obtiene todas las ventas con sus conceptos.
+- `GET /sales/date-range?startDate={startDate}&endDate={endDate}`: obtiene ventas cuya fecha está entre los límites inclusivos. Envía fechas parseables por .NET, por ejemplo `2026-01-01T00:00:00Z`; responde 400 si `startDate` es posterior a `endDate`.
 - `POST /beers`: crea una cerveza a partir de `CreateBeerRequest`, con mapeo y validación del nombre realizados directamente en la API.
 - `POST /beers/mapper/`: crea una cerveza mediante `CreateBeerRequest`, `BeerMapper` y `AddBeerUseCase`; valida nombre y graduación, comprueba que no exista otra con el mismo nombre y estilo, y devuelve `BeerResponse` con el ID generado.
 
@@ -44,7 +50,7 @@ En desarrollo, OpenAPI y Scalar están habilitados. La documentación interactiv
 
 - .NET SDK 10.
 - SQL Server accesible desde la máquina donde se ejecuta la API.
-- Base de datos y tabla `Beer` configuradas para el modelo actual. La cadena de conexión se configura con la clave `DefaultConnection` en `Frameworks-API/appsettings.json` o mediante configuración local/variables de entorno.
+- Base de datos y tablas `Beer`, `Sale` y `Concept` compatibles con el modelo actual. La cadena de conexión se configura con la clave `DefaultConnection` en `Frameworks-API/appsettings.json` o mediante configuración local/variables de entorno.
 
 ## Compilar y ejecutar
 

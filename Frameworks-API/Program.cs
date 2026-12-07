@@ -35,6 +35,10 @@ builder.Services.AddScoped<IRepository<Beer>, Repository>();
 builder.Services.AddScoped<IRepository<Beer>>(services =>   
     services.GetRequiredService<IBeerRepository>());
 builder.Services.AddScoped<IBeerRepository, Repository>();
+builder.Services.AddScoped<ISaleRepository, SaleRepository>();
+builder.Services.AddScoped<IMapper<SaleRequest, SaleResponse, Sale>, SaleMapper>();
+builder.Services.AddScoped<GenerateSaleUseCase<SaleRequest, SaleResponse>>();
+builder.Services.AddScoped<GetSalesUseCase<SaleRequest, SaleResponse>>();
 builder.Services.AddScoped<IExternalServiceAdapter<Post>, PostExternalServiceAdapter>();
 
 var uriPosts = builder.Configuration["BaseUrlPosts"] ?? throw new ArgumentNullException("BaseUrlPosts");
@@ -203,6 +207,44 @@ app.MapPost("/beers/mapper/", async (CreateBeerRequest request, AddBeerUseCase<C
         createdBeer);
 })
 .WithName("AddBeerWithMapper");
+
+#endregion
+
+#region "****************** Sales ******************"
+
+app.MapPost("/sales", async (SaleRequest request, GenerateSaleUseCase<SaleRequest, SaleResponse> useCase) =>
+{
+    var createdSale = await useCase.ExecuteAsync(request);
+    return Results.CreatedAtRoute("GetSaleById", new { id = createdSale.Id }, createdSale);
+})
+.WithName("AddSale");
+
+app.MapGet("/sales/{id:int}", async (int id, GetSalesUseCase<SaleRequest, SaleResponse> useCase) =>
+{
+    var sale = await useCase.GetByIdAsync(id);
+    return sale is null ? Results.NotFound() : Results.Ok(sale);
+})
+.WithName("GetSaleById");
+
+app.MapGet("/sales", async (GetSalesUseCase<SaleRequest, SaleResponse> useCase) =>
+{
+    return Results.Ok(await useCase.GetAllAsync());
+})
+.WithName("GetAllSales");
+
+app.MapGet("/sales/date-range", async (
+    DateTime startDate,
+    DateTime endDate,
+    GetSalesUseCase<SaleRequest, SaleResponse> useCase) =>
+{
+    if (startDate > endDate)
+    {
+        return Results.BadRequest(new { message = "startDate must be earlier than or equal to endDate." });
+    }
+
+    return Results.Ok(await useCase.GetByDateRangeAsync(startDate, endDate));
+})
+.WithName("GetSalesByDateRange");
 
 #endregion
 
