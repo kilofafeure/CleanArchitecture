@@ -52,6 +52,7 @@ builder.Services.AddScoped<DefaultUseCase<Beer,BeerViewModel>>();
 builder.Services.AddScoped<DefaultUseCase<Beer, BeerDetailViewModel>>();
 builder.Services.AddScoped<AddBeerUseCase<CreateBeerRequest, BeerResponse>>();
 builder.Services.AddScoped<GetPostUseCase>();
+builder.Services.AddScoped<GetBeerPresenterDTOUseCase<CreateBeerRequest, BeerResponse, BeerViewModel>>();
 
 var app = builder.Build();
 
@@ -154,6 +155,40 @@ app.MapPost("/beers", async Task<IResult> (CreateBeerRequest request, DefaultUse
         ToResponse(beer));
 })
 .WithName("AddBeer");
+
+#endregion
+
+#region "****************** Presenter & DTO ******************"
+
+app.MapGet(
+    "/beers/presenter-dto",
+    async (GetBeerPresenterDTOUseCase<
+        CreateBeerRequest,
+        BeerResponse,
+        BeerViewModel> useCase) =>
+    {
+        var beers = await useCase.GetBeersAsync();
+        return Results.Ok(beers);
+    })
+    .WithName("GetBeersWithPresenterDto");
+
+app.MapPost(
+    "/beers/presenter-dto",
+    async (
+        CreateBeerRequest request,
+        GetBeerPresenterDTOUseCase<
+            CreateBeerRequest,
+            BeerResponse,
+            BeerViewModel> useCase) =>
+    {
+        var createdBeer = await useCase.AddBeerAsync(request);
+
+        return Results.CreatedAtRoute(
+            "GetBeerById",
+            new { id = createdBeer.Id },
+            createdBeer);
+    })
+    .WithName("AddBeerWithPresenterDto");
 
 #endregion
 
