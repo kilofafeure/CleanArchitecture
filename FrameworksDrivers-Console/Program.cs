@@ -12,14 +12,15 @@ using Microsoft.Extensions.DependencyInjection;
 
 var builder = new ConfigurationBuilder()
     .SetBasePath(Directory.GetCurrentDirectory())
-    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+    .AddEnvironmentVariables();
 
 IConfiguration configuration = builder.Build();
 
 var container = new ServiceCollection()
     .AddDbContext<AppDbContext>(options =>
     {
-        options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
+        options.UseNpgsql(configuration.GetConnectionString("DefaultConnection"));
     })
     .AddScoped<IRepository<Beer>, BeerRepository>()
     .AddScoped<IRepository<Beer>>(services =>

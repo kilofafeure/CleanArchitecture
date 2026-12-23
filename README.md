@@ -8,14 +8,14 @@ No pretende ser una plantilla de producción: incluye operaciones duplicadas del
 
 - **EnterpriseLayer**: entidades y reglas de dominio. `Beer` contiene los datos de la cerveza y comportamiento propio del dominio; `Sale` y `Concept` representan una venta y sus conceptos, y `Sale` calcula el total.
 - **ApplicationLayer**: contratos y casos de uso. Define abstracciones como `IRepository<T>`, los contratos especializados `IBeerRepository` e `ISaleRepository`, `IMapper<TRequest, TResponse, TEntity>` e `IPresenter<TEntity, TOutput>`. `AddBeerUseCase` valida los datos y coordina la comprobación de duplicados; `GenerateSaleUseCase` valida los conceptos y coordina la creación de ventas, mientras que `GetSalesUseCase` obtiene ventas por ID, todas las ventas o por intervalo de fechas.
-- **InterfaceAdapters-Data**: contexto de Entity Framework Core y configuración de persistencia con SQL Server. `Sale` y `Concept` se mapean directamente a las tablas `Sale` y `Concept`; los DTO siguen separados de las entidades persistidas.
+- **InterfaceAdapters-Data**: contexto de Entity Framework Core, configuración de persistencia con PostgreSQL (Npgsql) y migraciones Code First. `Sale` y `Concept` se mapean directamente a las tablas `Sale` y `Concept`; los DTO siguen separados de las entidades persistidas.
 - **InterfaceAdapters-Repository**: implementación de los contratos de repositorio usando el contexto de datos; consulta si ya existe una cerveza con el mismo nombre y estilo y persiste/consulta ventas y sus conceptos.
 - **InterfaceAdapters-Mappers**: conversión entre los DTO de petición/respuesta y las entidades de dominio.
 - **InterfaceAdapters-Models**: modelos de petición y respuesta que pueden compartirse entre distintos adaptadores de entrada. `CreateBeerRequest` y `SaleRequest` no incluyen IDs de entidades raíz; `BeerResponse` y `SaleResponse` incluyen el ID generado.
 - **InterfaceAdapters-Presenters**: transformación de entidades a modelos de presentación. `BeerPresenter` produce una vista resumida y `BeerDetailPresenter` añade detalles derivados de la entidad, como el color y un mensaje según la graduación.
 - **InterfaceAdapters-Adapters**: puerto para el servicio externo y adaptador que transforma los DTO externos en entidades `Post` para la aplicación.
 - **Frameworks-API**: API HTTP, configuración de dependencias y composición de las implementaciones. Su middleware convierte las excepciones de validación de la aplicación en respuestas HTTP 400. También configura el cliente HTTP tipado para el servicio externo y expone `GET /posts`.
-- **FrameworksDrivers-Console**: host ejecutable de consola que configura sus dependencias y SQL Server, ejecuta el caso de uso de listado y escribe las cervezas presentadas en la consola.
+- **FrameworksDrivers-Console**: host ejecutable de consola que configura sus dependencias y PostgreSQL, ejecuta el caso de uso de listado y escribe las cervezas presentadas en la consola.
 - **FrameworksDrivers-ExternalService**: implementación HTTP del servicio externo; obtiene y deserializa publicaciones.
 
 En el Explorador de soluciones, los proyectos se agrupan visualmente bajo `Application Business Rules`, `Enterprise Business Rules`, `Interface Adapters` y `Frameworks & Drivers`. Estas carpetas no cambian su ubicación física ni sus referencias.
@@ -50,8 +50,23 @@ En desarrollo, OpenAPI y Scalar están habilitados. La documentación interactiv
 ## Requisitos
 
 - .NET SDK 10.
-- SQL Server accesible desde la máquina donde se ejecuta la API.
-- Base de datos y tablas `Beer`, `Sale` y `Concept` compatibles con el modelo actual. La cadena de conexión se configura con la clave `DefaultConnection` en `Frameworks-API/appsettings.json` o mediante configuración local/variables de entorno.
+- PostgreSQL accesible en `localhost:5432` (base de datos `CleanArchitectureBeers`, usuario `postgres`).
+- La contraseña se configura localmente mediante `ConnectionStrings__DefaultConnection`; no se guarda en los archivos versionados. En PowerShell, antes de ejecutar la API, la consola o EF:
+
+```powershell
+$env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=CleanArchitectureBeers;Username=postgres;Password=<tu-contraseña>"
+```
+
+La conexión predeterminada sin contraseña está en los `appsettings.json` de ambos hosts. La variable de entorno la sustituye al ejecutar la aplicación.
+
+## Migraciones Code First
+
+Las migraciones se mantienen en `InterfaceAdapters-Data/Migrations`. Tras modificar el modelo, crea y aplica una migración desde la raíz, después de configurar la variable de entorno de conexión:
+
+```powershell
+dotnet ef migrations add <NombreMigracion> --project InterfaceAdapters-Data\InterfaceAdapters-Data.csproj --startup-project Frameworks-API\Frameworks-API.csproj --output-dir Migrations
+dotnet ef database update --project InterfaceAdapters-Data\InterfaceAdapters-Data.csproj --startup-project Frameworks-API\Frameworks-API.csproj
+```
 
 ## Compilar y ejecutar
 
@@ -81,4 +96,4 @@ También se puede abrir `CleanArchitecture.slnx` en Visual Studio, establecer `F
 dotnet run --project FrameworksDrivers-Console\FrameworksDrivers-Console.csproj
 ```
 
-Asegúrate de configurar una cadena de conexión SQL Server válida para el entorno antes de iniciar la API o el host de consola. En la API, `BaseUrlPosts` configura la URL base del servicio externo usado por `GET /posts`.
+Asegúrate de configurar la variable `ConnectionStrings__DefaultConnection` con la contraseña válida antes de iniciar la API o el host de consola. En la API, `BaseUrlPosts` configura la URL base del servicio externo usado por `GET /posts`.

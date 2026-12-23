@@ -27,8 +27,9 @@ builder.Services.AddOpenApi(options =>
     options.AddScalarTransformers(); // Habilita las extensiones de Scalar
 });
 
-builder.Services.AddDbContext<AppDbContext>(options => {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
 builder.Services.AddScoped<IRepository<Beer>, BeerRepository>();
